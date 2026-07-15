@@ -3,7 +3,7 @@ from apps.rewards.models import RewardAccount, RewardTransactions
 
 class EarnPointsSerializer(serializers.Serializer):
     points = serializers.IntegerField(min_value=1)
-    description = serializers.ChoiceField(max_length=255)
+    description = serializers.CharField(max_length=255)
 
 class RedeemPointsSerializer(serializers.Serializer):
     points = serializers.IntegerField(min_value=1)

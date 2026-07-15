@@ -4,6 +4,9 @@ from django.db import transaction
 from apps.rewards.models import RewardAccount, RewardTransactions
 from apps.wallet.models import Wallet
 from services.wallet_services import WalletService
+from apps.common.exceptions import InsufficientRewardPoints, InvalidRewardPoints
+from .audit_service import AuditServices
+from apps.audit.models import AuditLog
 
 class RewardService:
     POINTS_PER_CURRENCY = 10
@@ -22,6 +25,17 @@ class RewardService:
             description=description
         )
 
+        # register audit logs
+        AuditServices.log(
+            user=user,
+            action=AuditLog.Action.EARN_POINTS,
+            description="reward points earned",
+            metadata={
+                "points":points,
+                "balance":reward_account.available_points
+            }
+        )
+
         return reward_account
 
     @staticmethod
@@ -31,10 +45,10 @@ class RewardService:
         wallet = Wallet.objects.select_for_update().get(user=user)
 
         if points <= 0:
-            raise ValueError("points must be greater than zero!!")
+            raise InvalidRewardPoints()
 
         if reward_account.available_points < points:
-            raise ValueError("Insufficient reward points!!")
+            raise InsufficientRewardPoints()
 
         amount = Decimal(points) / Decimal(RewardService.POINTS_PER_CURRENCY)
 
@@ -55,15 +69,26 @@ class RewardService:
             description=f"Redeemed {points} reward points",
         )
 
+        # register audit logs here
+        AuditServices.log(
+            user=user,
+            action=AuditLog.Action.REDEEM_POINTS,
+            description="reward points redeemed",
+            metadata={
+                "redeemed_points":points,
+                "remaining_points":reward_account.available_points,
+                "credited_amount":str(amount)
+            }
+        )
+
         return {
             "wallet_balance": wallet.balance,
             "remaining_points": reward_account.available_points,
             "credited_amount": amount
         }
-    
+
     @staticmethod
     def get_balance(user):
         reward_account = RewardAccount.objects.get(user=user)
         return reward_account.available_points
-    
-    
+

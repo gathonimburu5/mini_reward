@@ -94,9 +94,12 @@ DATABASES = {
 
 # rest framework configuration
 REST_FRAMEWORK = {
-    "DEFAULT_AUTHENTICATION_CLASSES": ["rest_framework_simplejwt.authentication.JWTAuthentication",],
-    "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.IsAuthenticated",],
-    "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema"
+    "DEFAULT_AUTHENTICATION_CLASSES":["rest_framework_simplejwt.authentication.JWTAuthentication",],
+    "DEFAULT_PERMISSION_CLASSES":["rest_framework.permissions.IsAuthenticated",],
+    "DEFAULT_SCHEMA_CLASS":"drf_spectacular.openapi.AutoSchema",
+    "EXCEPTION_HANDLER":"apps.common.exception_handler.custom_exception_handler",
+    "DEFAULT_PAGINATION_CLASS":"apps.common.pagination.DefaultPagination",
+    "PAGE_SIZE":10
 }
 
 # setting jwt configurations
@@ -109,7 +112,17 @@ SIMPLE_JWT = {
 SPECTACULAR_SETTINGS = {
     "TITLE":"Mini Rewards API",
     "DESCRIPTION":"Reward Points and Wallet Service",
-    "VERSION":"1.0.0"
+    "VERSION":"1.0.0",
+    "SERVE_INCLUDE_SCHEMA":False,
+    "SECURITY":[{
+        "BearerAuth":[]
+    }],
+    "COMPONENT_SPLIT_REQUEST":True,
+    "SWAGGER_UI_SETTINGS":{
+        "deepLinking": True,
+        "persistAuthorization": True,
+        "displayOperationId": True,
+    }
 }
 
 

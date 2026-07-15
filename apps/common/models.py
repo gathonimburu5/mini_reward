@@ -4,6 +4,7 @@ class RewardSettings(models.Model):
     points_per_currency = models.PositiveIntegerField(default=10)
 
     class Meta:
+        db_table="reward_settings"
         verbose_name = "Reward Setting"
         verbose_name_plural = "Reward Settings"
 

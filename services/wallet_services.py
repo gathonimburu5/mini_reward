@@ -1,5 +1,7 @@
 from decimal import Decimal
 from apps.wallet.models import Wallet, WalletTransaction
+from .audit_service import AuditServices
+from apps.audit.models import AuditLog
 
 class WalletService:
     @staticmethod
@@ -13,6 +15,18 @@ class WalletService:
             amount=amount,
             reference=reference,
             description=description
+        )
+
+        # register the audit logs here
+        AuditServices.log(
+            user=wallet.user,
+            action=AuditLog.Action.WALLET_CREDIT,
+            description=f"wallet credited with {amount}",
+            metadata={
+                "amount":str(amount),
+                "reference":reference,
+                "wallet_balance":str(wallet.balance)
+            }
         )
 
         return wallet

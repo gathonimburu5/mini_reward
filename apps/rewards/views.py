@@ -5,6 +5,7 @@ from rest_framework.views import APIView
 from services.reward_services import RewardService
 from .serializers import EarnPointsSerializer, RedeemPointsSerializer, RewardTransactionSerializer
 from apps.rewards.models import RewardTransactions
+from drf_spectacular.utils import extend_schema
 
 
 class EarnPointsView(APIView):
