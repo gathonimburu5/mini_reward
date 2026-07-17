@@ -1,0 +1,42 @@
+version: "3.9"
+
+services:
+  reward_db:
+    container_name: reward_db
+    image: postgres:15
+    restart: unless-stopped
+    environment:
+      - POSTGRES_USER=${DATABASE_USER}
+      - POSTGRES_PASSWORD=${DATABASE_PASSWORD}
+      - POSTGRES_DB=${DATABASE_NAME}
+    ports:
+      - "5432:5432"
+    volumes:
+      - reward_db_data:/var/lib/postgresql/data
+
+  adminer_panel:
+    container_name: reward_adminer_panel
+    image: adminer
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    depends_on:
+      - reward_db
+
+  reward_app:
+    container_name: reward_app
+    image: reward_app
+    restart: unless-stopped
+    build: .
+    ports:
+      - "8000:8000"
+    volumes:
+      - .:/app
+    env_file:
+      - .env
+    command: ["sh", "./start.sh"]
+    depends_on:
+      - reward_db
+
+volumes:
+  reward_db_data:
