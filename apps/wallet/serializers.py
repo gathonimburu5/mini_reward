@@ -4,13 +4,13 @@ from .models import Wallet, WalletTransaction
 class WalletSerializer(serializers.ModelSerializer):
     class Meta:
         model = Wallet
-        fields = {
+        fields = (
             "balance",
-        }
+        )
 
 class WalletTransactionSerializer(serializers.ModelSerializer):
     class Meta:
         model = WalletTransaction
-        fields = {
+        fields = (
             "transaction_type", "amount", "reference", "description", "created_at"
-        }
+        )
